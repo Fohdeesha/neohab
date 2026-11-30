@@ -6,7 +6,7 @@
 
   <groupId>org.openhab.ui.bundles</groupId>
   <artifactId>org.openhab.ui.neohab</artifactId>
-  <version>1.44.1</version>
+  <version>1.44.2</version>
   <packaging>jar</packaging>
 
   <name>neohab</name>
@@ -63,14 +63,9 @@
       <version>1.4.0</version>
       <scope>provided</scope>
     </dependency>
-    <dependency>
-      <groupId>org.osgi</groupId>
-      <artifactId>org.osgi.service.http.whiteboard</artifactId>
-      <version>1.1.1</version>
-      <scope>provided</scope>
-    </dependency>
-    <!-- for the cache-header filter. The Tomcat API is excluded because it declares the same
-         JavaServlet contract, which bnd then refuses to resolve between. -->
+    <!-- for the two filters, javax up to openHAB 5.2 and jakarta from 5.3. The Tomcat API is
+         excluded because it declares the same JavaServlet contract, which bnd then refuses to
+         resolve between. -->
     <dependency>
       <groupId>org.apache.felix</groupId>
       <artifactId>org.apache.felix.http.servlet-api</artifactId>
@@ -82,6 +77,12 @@
           <artifactId>tomcat-servlet-api</artifactId>
         </exclusion>
       </exclusions>
+    </dependency>
+    <dependency>
+      <groupId>jakarta.servlet</groupId>
+      <artifactId>jakarta.servlet-api</artifactId>
+      <version>5.0.0</version>
+      <scope>provided</scope>
     </dependency>
     <dependency>
       <groupId>org.slf4j</groupId>

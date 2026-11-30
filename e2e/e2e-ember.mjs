@@ -2,6 +2,7 @@
 // SAFE with a live config: creates only dashboard:nh-e2e-ember and deletes exactly it. Picking Ember writes
 // the SHARED theme, which stays in this suite's browser (lib/sandbox.mjs).
 import { launchChromium } from './lib/browser.mjs'
+import { flexKeyword } from './lib/computed.mjs'
 import { APP, BASE, NS, TOKEN, AUTH, ITEMS, FORMATTED_ITEM } from './lib/target.mjs'
 import { sharedSettings } from './lib/sandbox.mjs'
 
@@ -224,7 +225,7 @@ try {
   ok('Ember centers labels by default', justPlain === 'center', justPlain)
   const justLeft = await pb.locator('.nh-gcell:has(.nh-widget__labeltext:text-is("Lefty")) .nh-widget__labelmain')
     .evaluate((el) => getComputedStyle(el).justifyContent).catch(() => '')
-  ok('an explicit Left still wins over the theme', justLeft === 'flex-start', justLeft)
+  ok('an explicit Left still wins over the theme', flexKeyword(justLeft) === 'flex-start', justLeft)
 
   const ringStroke = rgb(await pb.locator('.nh-compass__ring').first().evaluate((el) => getComputedStyle(el).stroke).catch(() => ''))
   ok('Ember warms the compass ring', ringStroke && ringStroke[0] > 100 && ringStroke[0] > ringStroke[2], JSON.stringify(ringStroke))
@@ -242,7 +243,7 @@ try {
   ok('Ember value is the huge stat number (2.6em)', Math.abs(valueRatio - 2.6) < 0.05, 'ratio=' + valueRatio.toFixed(2))
   const unitAlign = await pb.locator('.nh-gcell:has(.nh-widget__labeltext:text-is("Plain")) .nh-value__unit')
     .evaluate((el) => getComputedStyle(el).alignSelf).catch(() => '')
-  ok('Ember raises the unit beside the number', unitAlign === 'flex-start', unitAlign)
+  ok('Ember raises the unit beside the number', flexKeyword(unitAlign) === 'flex-start', unitAlign)
 
   await pb.waitForFunction(() => {
     const on = [...document.querySelectorAll('.nh-button--active')]

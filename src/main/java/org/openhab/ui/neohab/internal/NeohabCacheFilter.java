@@ -24,53 +24,29 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
 import org.eclipse.jdt.annotation.NonNullByDefault;
-import org.eclipse.jdt.annotation.Nullable;
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.http.whiteboard.propertytypes.HttpWhiteboardFilterPattern;
 
 /**
  * Tells browsers how long they may keep each part of the web app. Without it the whiteboard
  * sends no Cache-Control at all, so a returning user kept the old index.html after an upgrade.
+ * This one is for openHAB up to 5.2, {@link NeohabJakartaFileFilter} for 5.3 and newer.
  *
  * @author Jon Sands - Initial contribution
  */
-@Component(service = Filter.class)
-@HttpWhiteboardFilterPattern(NeohabTile.RESOURCE_PATH + "/*")
+@Component(service = Filter.class, property = "osgi.http.whiteboard.filter.pattern=" + NeohabTile.RESOURCE_PATH + "/*")
 @NonNullByDefault
 public class NeohabCacheFilter implements Filter {
-
-    private static final String REVALIDATE = "no-cache";
-
-    private static final String IMMUTABLE = "public, max-age=31536000, immutable";
 
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
             throws IOException, ServletException {
         if (request instanceof HttpServletRequest && response instanceof HttpServletResponse) {
-            String cacheControl = cacheControlFor(((HttpServletRequest) request).getRequestURI());
+            String cacheControl = CacheControl.forUri(((HttpServletRequest) request).getRequestURI());
             if (cacheControl != null) {
                 ((HttpServletResponse) response).setHeader("Cache-Control", cacheControl);
             }
         }
         chain.doFilter(request, response);
-    }
-
-    // package-private so the rule itself can be tested
-    static @Nullable String cacheControlFor(String uri) {
-        // a path can carry a query string, so compare on the last segment
-        String path = uri;
-        int query = path.indexOf('?');
-        if (query >= 0) {
-            path = path.substring(0, query);
-        }
-        if (path.endsWith("/") || path.endsWith("/index.html") || path.endsWith("/manifest.json")
-                || path.endsWith("/sw.js") || path.endsWith("/registerSW.js")) {
-            return REVALIDATE;
-        }
-        if (path.contains(NeohabTile.RESOURCE_PATH + "/assets/")) {
-            return IMMUTABLE;
-        }
-        return null;
     }
 
     @Override

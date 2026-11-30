@@ -3,6 +3,7 @@
 // SAFE with a live config: creates only dashboard:nh-e2e-camera / -camtall and deletes exactly those uids in
 // cleanup (guarded).
 import { launchChromium } from './lib/browser.mjs'
+import { flexKeyword } from './lib/computed.mjs'
 import { APP, NS, TOKEN, AUTH, CAMERA, UNREACHABLE, isAppResource } from './lib/target.mjs'
 
 const UID = 'dashboard:nh-e2e-camera'
@@ -318,7 +319,7 @@ try {
     const box = el.getBoundingClientRect()
     return { justify: cs.justifyContent, fromBottom: Math.round(cam.bottom - box.bottom), fromTop: Math.round(box.top - cam.top) }
   })
-  ok('name "overlay": right alignment follows the Name alignment setting', placed.justify === 'flex-end', JSON.stringify(placed))
+  ok('name "overlay": right alignment follows the Name alignment setting', flexKeyword(placed.justify) === 'flex-end', JSON.stringify(placed))
   ok('name "overlay": bottom position follows the Name position setting', placed.fromBottom < placed.fromTop, JSON.stringify(placed))
 
   const inkOf = () => page.evaluate(() => {

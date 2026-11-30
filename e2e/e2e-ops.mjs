@@ -2,6 +2,7 @@
 // SAFE with a live config: creates only dashboard:nh-e2e-ops and deletes exactly it, and the theme is
 // applied through the per-device override so the `settings` component.
 import { launchChromium } from './lib/browser.mjs'
+import { flexKeyword } from './lib/computed.mjs'
 import { APP, BASE, NS, TOKEN, AUTH, ITEMS } from './lib/target.mjs'
 
 const ID = 'nh-e2e-ops'
@@ -314,7 +315,7 @@ try {
     }
   })
   ok('stat: the reading renders', stat.value === String(dimmerTarget), `got=${stat.value}`)
-  ok('stat: the unit is set apart and raised', stat.unit === '%' && stat.unitAlign === 'flex-start',
+  ok('stat: the unit is set apart and raised', stat.unit === '%' && flexKeyword(stat.unitAlign) === 'flex-start',
     `${stat.unit} ${stat.unitAlign}`)
   ok('stat: caption renders', stat.caption === 'Target', stat.caption)
   ok('stat: the second reading and its caption render', stat.sub !== undefined && stat.subCaption === 'Accounts',
@@ -466,7 +467,7 @@ try {
     near(rgb(bits.pillBg), [224, 36, 43]), `${bits.pillRadius} ${bits.pillBg}`)
   ok('label: a box follows the theme radius and the theme accent', bits.boxRadius === '0px' &&
     near(rgb(bits.boxBg), [63, 127, 224]), `${bits.boxRadius} ${bits.boxBg}`)
-  ok('label: alignment moves the text within its tile', bits.leftAlign === 'flex-start' && bits.rightAlign === 'flex-end',
+  ok('label: alignment moves the text within its tile', flexKeyword(bits.leftAlign) === 'flex-start' && flexKeyword(bits.rightAlign) === 'flex-end',
     `${bits.leftAlign}/${bits.rightAlign}`)
   ok('selection: the dropdown is a button that opens its own list of the choices', bits.selTag === 'BUTTON' &&
     bits.selPopup === 'listbox' && (bits.selOptions ?? []).includes('Running') && (bits.selOptions ?? []).includes('Stopped'),

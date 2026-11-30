@@ -231,13 +231,24 @@ check 'bundle symbolic name' 'Bundle-SymbolicName: org.openhab.ui.neohab'
 check 'openHAB floor is 3.1' 'org.openhab.core.ui.tiles;version="[3.1,6)"'
 check 'Java floor is 11' '(osgi.ee=JavaSE)(version=11)'
 check 'DS extender floor is 1.4' '(osgi.extender=osgi.component)(version>=1.4.0)'
-check 'the servlet API stays optional' 'javax.servlet;version="[3.1,5)";resolution:=optional'
+check 'the javax servlet API stays optional' 'javax.servlet;version="[3.1,5)";resolution:=optional'
+check 'the jakarta servlet API stays optional' 'jakarta.servlet;version="[5,7)";resolution:=optional'
 # a pinned servlet contract would override the widened imports above
-if grep -qF 'osgi.contract=JavaServlet' "$work/manifest"; then
-  bad 'the manifest pins a JavaServlet contract, which no other openHAB line will resolve'
+if grep -qE 'osgi\.contract=Ja(va|karta)Servlet' "$work/manifest"; then
+  bad 'the manifest pins a servlet contract, which no other openHAB line will resolve'
 else
   note 'ok' 'no pinned servlet contract'
 fi
+# whiteboard 1.x is openHAB up to 5.2 and 2.0 is 5.3 on, so requiring either locks out the other
+if grep -qF 'osgi.implementation=osgi.http' "$work/manifest"; then
+  bad 'the manifest requires one HTTP whiteboard version, which the other openHAB line will not resolve'
+else
+  note 'ok' 'no whiteboard version required'
+fi
+# without its filter, a line keeps serving the old index.html after an upgrade, and 5.3 loses the file
+# serving that keeps Jetty 12.1's resource cache out of the way
+need OSGI-INF/org.openhab.ui.neohab.internal.NeohabCacheFilter.xml
+need OSGI-INF/org.openhab.ui.neohab.internal.NeohabJakartaFileFilter.xml
 
 if [ "$fail" -ne 0 ]; then
   echo "$(basename "$jar") is not shippable" >&2

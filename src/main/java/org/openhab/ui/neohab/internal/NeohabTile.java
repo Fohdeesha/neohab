@@ -18,7 +18,6 @@ import org.openhab.core.ui.tiles.Tile;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
-import org.osgi.service.http.whiteboard.propertytypes.HttpWhiteboardResource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -27,8 +26,11 @@ import org.slf4j.LoggerFactory;
  *
  * @author Jon Sands - Initial contribution
  */
-@Component(service = Tile.class, immediate = true)
-@HttpWhiteboardResource(pattern = NeohabTile.RESOURCE_PATH + "/*", prefix = "/web")
+// plain properties, not the whiteboard annotations: those require one whiteboard version, and
+// openHAB 5.3 moved from 1.x to 2.0 keeping the same property names
+@Component(service = Tile.class, immediate = true, property = {
+        "osgi.http.whiteboard.resource.pattern=" + NeohabTile.RESOURCE_PATH + "/*",
+        "osgi.http.whiteboard.resource.prefix=/web" })
 @NonNullByDefault
 public class NeohabTile implements Tile {
 

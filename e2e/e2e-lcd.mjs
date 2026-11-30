@@ -1,6 +1,7 @@
 // LCD Console theme + segment-display anatomy + per-widget accent color + compass center item.
 // SAFE with a live config: creates only dashboard:nh-e2e-lcd and deletes exactly it.
 import { launchChromium } from './lib/browser.mjs'
+import { flexKeyword } from './lib/computed.mjs'
 import { APP, BASE, NS, TOKEN, AUTH, ITEMS, DECIMAL_ITEM } from './lib/target.mjs'
 
 const UID = 'dashboard:nh-e2e-lcd'
@@ -184,14 +185,14 @@ try {
       transform: t ? getComputedStyle(t).textTransform : '',
     }
   })
-  ok('corner labels uppercase and right-parked by default', labelStyle.transform === 'uppercase' && labelStyle.justify === 'flex-end', JSON.stringify(labelStyle))
+  ok('corner labels uppercase and right-parked by default', labelStyle.transform === 'uppercase' && flexKeyword(labelStyle.justify) === 'flex-end', JSON.stringify(labelStyle))
   const leftJustify = await pa.evaluate(() => {
     const cells = [...document.querySelectorAll('.nh-gcell')]
     const cell = cells.find((c) => c.querySelector('.nh-widget__labeltext')?.textContent === 'Lefty')
     const l = cell?.querySelector('.nh-widget__labelmain')
     return l ? getComputedStyle(l).justifyContent : ''
   })
-  ok('an explicit Left alignment still wins over the theme default', leftJustify === 'flex-start', leftJustify)
+  ok('an explicit Left alignment still wins over the theme default', flexKeyword(leftJustify) === 'flex-start', leftJustify)
 
   const titleFam = await pa.evaluate(() => getComputedStyle(document.querySelector('.nh-dash__title')).fontFamily)
   ok('masthead title set in the 14-segment face', titleFam.includes('DSEG14'), titleFam)

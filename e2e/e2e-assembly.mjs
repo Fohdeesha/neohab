@@ -1,6 +1,7 @@
 // Assembly theme + the widget hooks it rides on.
 // SAFE with a live config: creates only dashboard:nh-e2e-assembly and deletes exactly it.
 import { launchChromium } from './lib/browser.mjs'
+import { flexKeyword } from './lib/computed.mjs'
 import { BASE, NS, TOKEN, AUTH, ITEMS } from './lib/target.mjs'
 
 const ID = 'nh-e2e-assembly'
@@ -265,7 +266,7 @@ try {
   ok('button media renders (cover fit)', media.count === 1 && media.fit === 'cover', JSON.stringify([media.count, media.fit]))
   ok('button caption renders', media.caption === 'Vision line', String(media.caption))
   ok('media replaces the icon', media.iconSuppressed === true)
-  ok('Assembly lays a media button out as a zone card', media.align === 'flex-start' && media.labelWeight === '600',
+  ok('Assembly lays a media button out as a zone card', flexKeyword(media.align) === 'flex-start' && media.labelWeight === '600',
     JSON.stringify([media.align, media.labelWeight]))
   ok('a plain button keeps the centered layout', media.plainAlign === 'center' && media.plainHasCaption === false,
     JSON.stringify([media.plainAlign, media.plainHasCaption]))

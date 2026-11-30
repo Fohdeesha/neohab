@@ -6,6 +6,11 @@ Anything not listed here yet is on `main` and ships with the next release.
 
 ## Unreleased
 
+## 1.44.2
+
+- Runs on openHAB 5.3, whose move to Jetty 12 kept the add-on from starting, and the same jar still runs on 3.1 to 5.2
+- On 5.3 neohab sends its own files, Jetty 12.1 there can fail one when two screens load at the same time
+
 ## 1.44.1
 
 - Dial settings keep every color in one Colors group, and with a second item they say which ring each one colors
