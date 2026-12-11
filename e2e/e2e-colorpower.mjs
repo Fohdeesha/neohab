@@ -125,6 +125,13 @@ const readButtons = (label) => {
   }
 }
 
+const hueOf = (label) => {
+  const host = [...document.querySelectorAll('.nh-gcell, .nh-cell')].find(
+    (c) => c.querySelector('.nh-widget__labeltext')?.textContent?.trim() === label
+  )
+  return host?.querySelector('input.nh-color__h')?.value ?? null
+}
+
 const readSheetPicker = () => {
   const panel = document.querySelector('.nh-detail__panel')
   if (!panel) return { open: false }
@@ -370,8 +377,77 @@ try {
   )
   ok('and one command went out each way', roundTrip.length === 2, JSON.stringify(roundTrip))
 
+  // a DMX strip answers OFF with one level on its way down about 40ms later and 0,0,0 a second after that,
+  // replayed from a real strip's events.log
+  const ECHO = '28.846,47.273,43.137'
+  await putState('18,59,56')
+  await sleep(5000) // past the window of the On above, so the picker shows this
+  sent()
+  await pressBtn('Lamp', 'off')
+  const quickOff = await stateSettles('18,59,0')
+  await putState(ECHO)
+  await sleep(800)
+  await pressBtn('Lamp', 'on')
+  const quickOn = await stateSettles('18,59,56')
+  const quickTrip = sent()
+  ok(
+    'a level reported on the way down is not the one On brings back',
+    quickOff === '18,59,0' && JSON.stringify(quickTrip) === JSON.stringify(['OFF', '18,59,56']),
+    JSON.stringify(quickTrip) + ' off=' + quickOff + ' on=' + quickOn
+  )
+
+  // the picker goes on showing the colour it switched off until the item next changes, so the strip's black
+  // is what a page opened later sees
+  await putState('18,59,56')
+  await sleep(5000) // each section starts lit, past the window of the press before it
+  sent()
+  await pressBtn('Lamp', 'off')
+  const slowOff = await stateSettles('18,59,0')
+  await putState(ECHO)
+  await sleep(1000)
+  await putState('0,0,0')
+  await sleep(1000)
+  const slowOffSent = sent()
+  await page.reload()
+  await page.waitForSelector('.nh-color__pbtn', { timeout: 20000 }).catch(() => {})
+  await sleep(1200)
+  const black = await probe(page, readButtons, 'Lamp')
+  const blackHue = await probe(page, hueOf, 'Lamp')
+  await pressBtn('Lamp', 'on')
+  const slowOn = await stateSettles('18,59,56')
+  const slowOnSent = sent()
+  ok(
+    'a strip that reads black once it is off comes back in its colour, not white',
+    slowOff === '18,59,0' &&
+      JSON.stringify(slowOffSent) === JSON.stringify(['OFF']) &&
+      black?.pressed?.[0] === 'true' &&
+      blackHue === '0' &&
+      JSON.stringify(slowOnSent) === JSON.stringify(['18,59,56']),
+    JSON.stringify(slowOnSent) + ' off=' + slowOff + ' hue shown=' + blackHue + ' on=' + slowOn
+  )
+
+  await putState('18,59,56')
+  await sleep(5000)
+  sent()
+  await pressBtn('Lamp', 'off')
+  const chosenOff = await stateSettles('18,59,0')
+  await sleep(5000) // past the window, so a change made now is shown
+  await putState('240,70,0')
+  await sleep(2000)
+  const chosenHue = await probe(page, hueOf, 'Lamp')
+  await pressBtn('Lamp', 'on')
+  const chosenOn = await stateSettles('240,70,56')
+  const chosenTrip = sent()
+  ok(
+    'a colour chosen while it was off is the one On lights',
+    chosenOff === '18,59,0' && chosenHue === '240' && JSON.stringify(chosenTrip) === JSON.stringify(['OFF', '240,70,56']),
+    JSON.stringify(chosenTrip) + ' off=' + chosenOff + ' hue shown=' + chosenHue + ' on=' + chosenOn
+  )
+
   await putState('200,60,0')
-  await sleep(600)
+  // the page already open writes its memory once that state has held for STEADY_MS, so let it do that
+  // before the new page clears it
+  await sleep(3000)
   const fresh = await context.newPage()
   await watchCommands(fresh)
   await fresh.addInitScript(() => {

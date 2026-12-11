@@ -379,8 +379,10 @@ the item are deleted by name in cleanup.
 it creates itself (`nh_e2e_pwr`, bound to nothing), so its commands are real and reach openHAB but
 no device is involved. That is the point of the suite rather than a convenience: the feature rests
 on what openHAB's `ColorItem` does with OFF and ON, so the round trip has to be the server's own -
-a lamp at 40% has to come back at 40%, where a plain ON would return it at 100%. Deleted by name in
-cleanup, and it never touches a file-provided item.
+a lamp at 40% has to come back at 40%, where a plain ON would return it at 100%. It also replays what
+a real DMX strip reports after OFF (one level on the way down, then black) and checks that On still
+brings back the colour from before. Deleted by name in cleanup, and it never touches a file-provided
+item.
 
 `e2e-panels.mjs` adds one of **every** widget the palette offers and measures its settings panel:
 nothing pushed outside the panel, no editable box too narrow to use, no select showing a blank

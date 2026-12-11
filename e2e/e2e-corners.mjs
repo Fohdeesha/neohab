@@ -3,6 +3,7 @@
 import { launchBrowser } from './lib/browser.mjs'
 import { BASE, APP, NS, TOKEN, AUTH, ITEMS } from './lib/target.mjs'
 import { sharedSettings } from './lib/sandbox.mjs'
+import { stackedEditRows } from './lib/ui.mjs'
 
 const JSON_HDR = { ...AUTH, 'Content-Type': 'application/json' }
 
@@ -194,8 +195,9 @@ try {
     ok('3. dashboard stacks on phone', true)
 
     await page.click('[aria-label="Edit dashboard"]')
-    await page.waitForSelector('.nh-grid--stackedit', { timeout: 5000 })
-    ok('3. edit mode available on phone (stacked surface)', (await page.locator('.nh-cell').count()) === 3)
+    const phoneRows = await stackedEditRows(page, 3, 5000)
+    const allCells = await page.locator('.nh-cell').count()
+    ok('3. edit mode available on phone (stacked surface)', phoneRows === 3 && allCells === 3, `rows=${phoneRows} cells=${allCells}`)
     await page.click('button:has-text("Exit")')
     ok('3. no page errors', errs.length === 0, errs.join(' | '))
     await page.close()

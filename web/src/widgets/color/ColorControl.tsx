@@ -7,8 +7,9 @@ import { useLiveCommand } from '../common/useLiveCommand'
 import { useOptimisticValue } from '../common/useOptimisticValue'
 import { parseHsb, sameColor, type Hsb } from '../../model/color'
 import { STEADY_MS } from '../../model/steady'
-import { lastLitBrightness, noteBrightness } from '../../store/lastLit'
-import { useDragEndedAt, useIsDragging } from '../../store/dragging'
+import { relit } from '../../model/lastLit'
+import { lastLit, noteLitColor } from '../../store/lastLit'
+import { useIsDragging } from '../../store/dragging'
 import { ColorSliders } from './ColorSliders'
 
 const hsbCommand = (v: Hsb) => `${Math.round(v.h) % 360},${Math.round(v.s)},${Math.round(v.b)}`
@@ -30,21 +31,15 @@ export function ColorControl({
   const optimistic = useOptimisticValue(parseHsb(state?.state), state?.state ?? '', sameColor, { item })
   const hsb = draft ?? optimistic.display
 
-  // the brightness On brings back is the last one the lamp was seen lit at. A drag passes through every
-  // level on the way, and the device is still echoing for a moment after it ends, so neither counts.
+  // On brings back the colour the lamp was last seen lit in, and a state only counts once it has held for
+  // STEADY_MS: a drag passes through every level, and a strip fading out reports levels on its way down
   const dragging = useIsDragging(item)
-  const endedAt = useDragEndedAt(item)
-  const liveB = parseHsb(state?.state).b
+  const liveState = state?.state
   useEffect(() => {
-    if (!state?.state || dragging) return
-    const wait = (endedAt ?? 0) + STEADY_MS - Date.now()
-    if (wait <= 0) {
-      noteBrightness(item, liveB)
-      return
-    }
-    const timer = setTimeout(() => noteBrightness(item, liveB), wait)
+    if (!liveState || dragging) return
+    const timer = setTimeout(() => noteLitColor(item, parseHsb(liveState)), STEADY_MS)
     return () => clearTimeout(timer)
-  }, [item, liveB, state?.state, dragging, endedAt])
+  }, [item, liveState, dragging])
 
   const send = (next: Hsb, command: string) => {
     optimistic.commit(next)
@@ -72,9 +67,14 @@ export function ColorControl({
 
   const press = (wanted: 'on' | 'off') => {
     if (ctx.editing || holdTookGesture()) return
-    const b = wanted === 'off' ? 0 : off ? lastLitBrightness(item) : hsb.b
-    const next = { ...hsb, b }
-    send(next, wanted === 'off' ? 'OFF' : hsbCommand(next))
+    if (wanted === 'off') {
+      // what is on screen is what gets switched off, even if it has not been up long enough to count yet
+      if (!off) noteLitColor(item, hsb)
+      send({ ...hsb, b: 0 }, 'OFF')
+      return
+    }
+    const next = off ? relit(hsb, lastLit(item)) : hsb
+    send(next, hsbCommand(next))
   }
 
   const button = (wanted: 'on' | 'off', active: boolean) => (

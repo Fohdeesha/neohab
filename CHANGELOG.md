@@ -6,6 +6,10 @@ Anything not listed here yet is on `main` and ships with the next release.
 
 ## Unreleased
 
+## 1.44.3
+
+- Color picker On brings a light back the way it was, a strip that fades out used to come back dimmer every time, or white
+
 ## 1.44.2
 
 - Runs on openHAB 5.3, whose move to Jetty 12 kept the add-on from starting, and the same jar still runs on 3.1 to 5.2

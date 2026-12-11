@@ -96,8 +96,7 @@ describe('tables indexed by a key this code did not choose', () => {
     const tables = openTables()
     expect(tables.has('FILTERS')).toBe(true) // exported top-level const
     expect(tables.has('PERIODS')).toBe(true)
-    expect(tables.has('endedAt')).toBe(true) // a store-state interface field
-    expect(tables.has('pending')).toBe(true)
+    expect(tables.has('pending')).toBe(true) // a store-state interface field
     expect(tables.has('full')).toBe(true)
     expect(tables.has('out')).toBe(true) // an indented const inside a function
     expect(tables.size).toBeGreaterThan(30)

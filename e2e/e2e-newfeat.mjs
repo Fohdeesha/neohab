@@ -2,6 +2,7 @@
 // SAFE with a live config: creates only nh-e2e-* components, deletes exactly those, restores item state.
 import { launchChromium } from './lib/browser.mjs'
 import { BASE, APP, NS, TOKEN, AUTH, ITEMS } from './lib/target.mjs'
+import { stackedEditRows } from './lib/ui.mjs'
 
 const SWITCH_ITEM = ITEMS.switch
 
@@ -82,9 +83,10 @@ try {
   ok('run mode stacks in grid order', runOrder.join(',') === 'AAA,BBB,CCC', runOrder.join(','))
 
   await phone.click('[aria-label="Edit dashboard"]')
-  await phone.waitForSelector('.nh-grid--stackedit', { timeout: 10000 })
-  ok('phone edit mode shows the stacked surface', true)
-  ok('rows have drag handles', (await phone.locator('.nh-grid--stackedit .nh-cell__handle').count()) === 3)
+  const stackRows = await stackedEditRows(phone, 3)
+  ok('phone edit mode shows the stacked surface', stackRows === 3, `rows=${stackRows}`)
+  const handles = await phone.locator('.nh-grid--stackedit .nh-cell__handle').count()
+  ok('rows have drag handles', handles === 3, `handles=${handles}`)
 
   const cells = phone.locator('.nh-grid--stackedit .nh-cell')
   const handleC = phone.locator('.nh-grid--stackedit .nh-cell:has-text("CCC") .nh-cell__handle')

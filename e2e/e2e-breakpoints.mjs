@@ -5,6 +5,7 @@
 import { launchChromium } from './lib/browser.mjs'
 import { APP, NS, TOKEN, AUTH } from './lib/target.mjs'
 import { sharedSettings } from './lib/sandbox.mjs'
+import { stackedEditRows } from './lib/ui.mjs'
 
 const results = []
 const ok = (name, cond, detail = '') => {
@@ -601,8 +602,9 @@ try {
   await open()
   await enterEdit()
   await page.setViewportSize(PHONE)
-  await page.waitForSelector('.nh-grid--stackedit', { timeout: 10000 })
-  ok('narrowing while editing switches to the stacked surface', (await page.locator('.nh-cell').count()) === 2, String(await page.locator('.nh-cell').count()))
+  const narrowRows = await stackedEditRows(page, 2)
+  const narrowCells = await page.locator('.nh-cell').count()
+  ok('narrowing while editing switches to the stacked surface', narrowRows === 2 && narrowCells === 2, `rows=${narrowRows} cells=${narrowCells}`)
   await page.setViewportSize(DESKTOP)
   await page.waitForSelector('.nh-grid--edit', { timeout: 10000 })
   await sleep(500)

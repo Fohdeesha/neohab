@@ -3,6 +3,17 @@
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 /**
+ * The stacked editor draws an empty surface until it has measured its width, so a check on its rows
+ * waits for the rows themselves. Answers how many rows it found.
+ */
+export async function stackedEditRows(page, expected, timeout = 10000) {
+  await page.waitForSelector('.nh-grid--stackedit', { timeout })
+  const rows = page.locator('.nh-grid--stackedit .nh-cell')
+  await rows.nth(expected - 1).waitFor({ timeout }).catch(() => {})
+  return rows.count()
+}
+
+/**
  * Binds `name` through an item picker the way a person does: part of the name typed in lower case,
  * a keystroke at a time, then a click on the option. Filling the exact name binds it by itself, so a
  * dead option click would pass unnoticed. Types a little more while the option is not listed yet,

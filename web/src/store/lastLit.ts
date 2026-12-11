@@ -1,11 +1,12 @@
-import { litOf, noteLit, parseLit, serialiseLit } from '../model/lastLit'
+import type { Hsb } from '../model/color'
+import { litOf, noteLit, parseLit, serialiseLit, type Lit, type StoredLit } from '../model/lastLit'
 
 const KEY = 'neohab:lastLit'
 
-let map: Record<string, number> | null = null
+let map: Record<string, StoredLit> | null = null
 let written = ''
 
-function load(): Record<string, number> {
+function load(): Record<string, StoredLit> {
   if (map) return map
   let raw: string | null = null
   try {
@@ -42,16 +43,16 @@ function armFlush(): void {
   })
 }
 
-export function noteBrightness(item: string, brightness: number): void {
+export function noteLitColor(item: string, hsb: Hsb): void {
   const current = load()
   armFlush()
-  if (brightness > 0) {
-    map = noteLit(current, item, brightness)
+  if (hsb.b > 0) {
+    map = noteLit(current, item, hsb)
     return
   }
   persist()
 }
 
-export function lastLitBrightness(item: string): number {
+export function lastLit(item: string): Lit {
   return litOf(load(), item)
 }
